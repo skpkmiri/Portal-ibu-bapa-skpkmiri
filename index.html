@@ -311,14 +311,16 @@
 
             const openAnnouncementPopup = (annData = announcement) => {
                 const mode = annData.popupMode || 'both';
+                const hasImage = !!(annData.imageUrl && typeof annData.imageUrl === 'string' && annData.imageUrl.trim() !== '');
+                const hasText = !!(annData.text && annData.text.trim() !== '');
                 setModalContent({ 
                     title: '📢 PENGUMUMAN / NOTIS', 
                     content: (
                         <div className="flex flex-col gap-4 items-center w-full">
-                            {(mode === 'both' || mode === 'image') && annData.imageUrl && (
-                                <ZoomImage src={annData.imageUrl} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[50vh]" fallbackText="Gambar+Pengumuman" />
+                            {((mode === 'both' || mode === 'image') || !hasText) && hasImage && (
+                                <ZoomImage src={annData.imageUrl} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[55vh]" fallbackText="Gambar+Pengumuman" />
                             )}
-                            {(mode === 'both' || mode === 'text') && annData.text && (
+                            {((mode === 'both' || mode === 'text') || !hasImage) && hasText && (
                                 <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl w-full text-center text-sm font-medium text-gray-800 whitespace-pre-line">
                                     {annData.text}
                                 </div>
