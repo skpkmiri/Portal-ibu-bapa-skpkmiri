@@ -169,6 +169,7 @@
 
             const [showModal, setShowModal] = React.useState(false);
             const [modalContent, setModalContent] = React.useState({ title: '', content: null });
+            const [isAnnouncementModal, setIsAnnouncementModal] = React.useState(false);
             
             // Dropdown states
             const [showSocialMenu, setShowSocialMenu] = React.useState(false);
@@ -320,25 +321,8 @@
             }, []);
 
             const openAnnouncementPopup = (annData = announcement, overrideImg = null) => {
-                const mode = annData.popupMode || 'both';
-                const imgSrc = overrideImg || announcementImage || annData.imageUrl || null;
-                const hasImage = !!(imgSrc && typeof imgSrc === 'string' && imgSrc.trim() !== '');
-                const hasText = !!(annData.text && annData.text.trim() !== '');
-                setModalContent({ 
-                    title: '📢 PENGUMUMAN / NOTIS', 
-                    content: (
-                        <div className="flex flex-col gap-4 items-center w-full">
-                            {((mode === 'both' || mode === 'image') || !hasText) && hasImage && (
-                                <ZoomImage src={imgSrc} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[55vh]" fallbackText="Gambar+Pengumuman" />
-                            )}
-                            {((mode === 'both' || mode === 'text') || !hasImage) && hasText && (
-                                <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl w-full text-center text-sm font-medium text-gray-800 whitespace-pre-line">
-                                    {annData.text}
-                                </div>
-                            )}
-                        </div>
-                    )
-                });
+                setIsAnnouncementModal(true);
+                setModalContent({ title: '📢 PENGUMUMAN / NOTIS', content: null });
                 setShowModal(true);
             };
 
@@ -541,6 +525,7 @@
             };
 
             const confirmDeleteMenu = (id) => {
+                setIsAnnouncementModal(false);
                 setModalContent({
                     title: 'Pengesahan Padam',
                     content: (
@@ -557,6 +542,7 @@
             };
 
             const showInfoMessage = (message) => {
+                setIsAnnouncementModal(false);
                 setModalContent({
                     title: 'Makluman',
                     content: <div className="p-4 text-center text-gray-700 font-medium">{message}</div>
@@ -1122,6 +1108,7 @@
                                                         else if (item.actionType === 'page-rumah-sukan') setActivePage('rumah-sukan');
                                                         else if (item.actionType === 'page-jadual') setActivePage('jadual-kelas');
                                                         else if (item.actionType === 'popup-custom') {
+                                                            setIsAnnouncementModal(false);
                                                             setModalContent({ title: item.popupTitle || item.title, content: getPopupContent(item.popupContentId) });
                                                             setShowModal(true);
                                                         }
@@ -1281,13 +1268,30 @@
 
                         {/* Modal Paparan Info Umum & Notis */}
                         {showModal && (
-                            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setShowModal(false)}>
+                            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => { setShowModal(false); setIsAnnouncementModal(false); }}>
                                 <div className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-xl flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
                                     <h3 className="font-bold text-center text-gray-800 mb-4 shrink-0 text-lg border-b pb-2">{modalContent.title}</h3>
                                     <div className="overflow-y-auto hide-scrollbar flex-1 flex flex-col gap-3 items-center w-full relative">
-                                        {modalContent.content}
+                                        {isAnnouncementModal ? (() => {
+                                            const mode = announcement.popupMode || 'both';
+                                            const imgSrc = announcementImage || announcement.imageUrl || null;
+                                            const hasImage = !!(imgSrc && typeof imgSrc === 'string' && imgSrc.trim() !== '');
+                                            const hasText = !!(announcement.text && announcement.text.trim() !== '');
+                                            return (
+                                                <div className="flex flex-col gap-4 items-center w-full">
+                                                    {((mode === 'both' || mode === 'image') || !hasText) && hasImage && (
+                                                        <ZoomImage src={imgSrc} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[55vh]" fallbackText="Gambar+Pengumuman" />
+                                                    )}
+                                                    {((mode === 'both' || mode === 'text') || !hasImage) && hasText && (
+                                                        <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl w-full text-center text-sm font-medium text-gray-800 whitespace-pre-line">
+                                                            {announcement.text}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })() : modalContent.content}
                                     </div>
-                                    <button onClick={() => setShowModal(false)} className="w-full mt-6 bg-slate-800 hover:bg-slate-900 transition-colors text-white font-semibold rounded-xl py-3 shrink-0 text-sm">Tutup</button>
+                                    <button onClick={() => { setShowModal(false); setIsAnnouncementModal(false); }} className="w-full mt-6 bg-slate-800 hover:bg-slate-900 transition-colors text-white font-semibold rounded-xl py-3 shrink-0 text-sm">Tutup</button>
                                 </div>
                             </div>
                         )}
