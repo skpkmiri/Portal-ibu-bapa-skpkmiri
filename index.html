@@ -38,11 +38,14 @@
         .marquee-content {
             display: inline-block;
             animation: marquee 20s linear infinite;
-            padding-left: 100%; /* Mula di luar skrin kanan */
+            padding-left: 100%;
+        }
+        .marquee-container:hover .marquee-content {
+            animation-play-state: paused;
         }
         @keyframes marquee {
             0% { transform: translateX(0); }
-            100% { transform: translateX(-100%); /* Bergerak ke luar skrin kiri */ }
+            100% { transform: translateX(-100%); }
         }
     </style>
 </head>
@@ -113,20 +116,56 @@
             );
         };
 
+        // Senarai Kelas daripada GAMBAR 1
+        const defaultJadualKelas = [
+            { id: 'c2', name: '1BP Delima MKA', pdfData: null },
+            { id: 'c3', name: '1BP Zamrud', pdfData: null },
+            { id: 'c4', name: '2BP Delima', pdfData: null },
+            { id: 'c5', name: '2BP Zamrud', pdfData: null },
+            { id: 'c6', name: '3BP Delima', pdfData: null },
+            { id: 'c7', name: '3BP Zamrud', pdfData: null },
+            { id: 'c8', name: '4BP', pdfData: null },
+            { id: 'c9', name: '5BP', pdfData: null },
+            { id: 'c10', name: '6BP Delima', pdfData: null },
+            { id: 'c11', name: '6BP Zamrud', pdfData: null },
+            { id: 'c12', name: '5BL', pdfData: null },
+            { id: 'c13', name: '2BD', pdfData: null },
+            { id: 'c14', name: '4BD', pdfData: null },
+            { id: 'c15', name: '5BD', pdfData: null }
+        ];
+
         const initialMenuItems = [
-            { id: '0', title: 'PIBG', icon: 'heart-handshake', color: 'text-indigo-600', bgColor: 'bg-indigo-100', actionType: 'link', url: 'https://skpkmiri.github.io/PIBG/' },
-            { id: '1', title: 'JADUAL WAKTU KELAS', icon: 'calendar-clock', color: 'text-blue-600', bgColor: 'bg-blue-100', actionType: 'link', url: 'https://drive.google.com/file/d/1bq3ErkslIPpue8GfuP9htQ6AgLoSrirw/view?usp=sharing' },
-            { id: '2', title: 'JADUAL PERJUMPAAN KOKURIKULUM', icon: 'trophy', color: 'text-amber-600', bgColor: 'bg-amber-100', actionType: 'link', url: 'https://jadualperjumpaankoko.sekolah-8943-cm1.workers.dev/' },
-            { id: '3', title: 'KELAB DAN PERSATUAN', icon: 'users', color: 'text-purple-600', bgColor: 'bg-purple-100', actionType: 'link', url: 'https://senaraiahlikelab.sekolah-8943-cm1.workers.dev/' },
-            { id: '4', title: 'RUMAH SUKAN', icon: 'medal', color: 'text-emerald-600', bgColor: 'bg-emerald-100', actionType: 'popup-custom', popupContentId: 'rumah-sukan', popupTitle: 'Pilih Rumah Sukan' },
-            { id: '5', title: 'JADUAL PENGGUNAAN BAJU', icon: 'shirt', color: 'text-cyan-600', bgColor: 'bg-cyan-100', actionType: 'popup-custom', popupContentId: 'jadual-baju', popupTitle: 'Jadual Pemakaian Baju' },
-            { id: '6', title: 'JADUAL MINGGU SUKAN', icon: 'calendar-days', color: 'text-rose-600', bgColor: 'bg-rose-100', actionType: 'popup-custom', popupContentId: 'minggu-sukan', popupTitle: 'Jadual Minggu Sukan' },
-            { id: '7', title: 'SURAT TIDAK HADIR', icon: 'mail-warning', color: 'text-red-600', bgColor: 'bg-red-100', actionType: 'link', url: 'https://surattidakhadirmurid.sekolah-8943-cm1.workers.dev/' },
-            { id: '8', title: 'REKOD AMALAN MURID', icon: 'clipboard-list', color: 'text-orange-600', bgColor: 'bg-orange-100', actionType: 'dropdown-rekod' },
-            { id: '9', title: 'MEDIA SOSIAL', icon: 'smartphone', color: 'text-pink-600', bgColor: 'bg-pink-100', actionType: 'dropdown-sosial' }
+            { id: '0', title: 'PIBG', icon: 'heart-handshake', color: 'text-indigo-600', bgColor: 'bg-indigo-100', actionType: 'link', url: 'https://skpkmiri.github.io/PIBG/', hidden: false },
+            { id: '1', title: 'JADUAL WAKTU KELAS', icon: 'calendar-clock', color: 'text-blue-600', bgColor: 'bg-blue-100', actionType: 'page-jadual', hidden: false },
+            { id: '2', title: 'JADUAL PERJUMPAAN KOKURIKULUM', icon: 'trophy', color: 'text-amber-600', bgColor: 'bg-amber-100', actionType: 'link', url: 'https://jadualperjumpaankoko.sekolah-8943-cm1.workers.dev/', hidden: false },
+            { id: '3', title: 'KELAB DAN PERSATUAN', icon: 'users', color: 'text-purple-600', bgColor: 'bg-purple-100', actionType: 'link', url: 'https://senaraiahlikelab.sekolah-8943-cm1.workers.dev/', hidden: false },
+            { id: '4', title: 'RUMAH SUKAN', icon: 'medal', color: 'text-emerald-600', bgColor: 'bg-emerald-100', actionType: 'page-rumah-sukan', hidden: false },
+            { id: '5', title: 'JADUAL PENGGUNAAN BAJU', icon: 'shirt', color: 'text-cyan-600', bgColor: 'bg-cyan-100', actionType: 'popup-custom', popupContentId: 'jadual-baju', popupTitle: 'Jadual Pemakaian Baju', hidden: false },
+            { id: '6', title: 'JADUAL MINGGU SUKAN', icon: 'calendar-days', color: 'text-rose-600', bgColor: 'bg-rose-100', actionType: 'popup-custom', popupContentId: 'minggu-sukan', popupTitle: 'Jadual Minggu Sukan', hidden: false },
+            { id: '7', title: 'SURAT TIDAK HADIR', icon: 'mail-warning', color: 'text-red-600', bgColor: 'bg-red-100', actionType: 'link', url: 'https://surattidakhadirmurid.sekolah-8943-cm1.workers.dev/', hidden: false },
+            { id: '8', title: 'REKOD AMALAN MURID', icon: 'clipboard-list', color: 'text-orange-600', bgColor: 'bg-orange-100', actionType: 'dropdown-rekod', hidden: false },
+            { id: '9', title: 'MEDIA SOSIAL', icon: 'smartphone', color: 'text-pink-600', bgColor: 'bg-pink-100', actionType: 'dropdown-sosial', hidden: false },
+            { id: '10', title: 'GALERI SEKOLAH', icon: 'image', color: 'text-teal-600', bgColor: 'bg-teal-100', actionType: 'link', url: 'https://galeriskpkmiri.sekolah-8943-cm1.workers.dev/', hidden: false }
+        ];
+
+        const colorOptions = [
+            { name: 'Indigo', color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
+            { name: 'Biru', color: 'text-blue-600', bgColor: 'bg-blue-100' },
+            { name: 'Kuning/Amber', color: 'text-amber-600', bgColor: 'bg-amber-100' },
+            { name: 'Ungu', color: 'text-purple-600', bgColor: 'bg-purple-100' },
+            { name: 'Hijau', color: 'text-emerald-600', bgColor: 'bg-emerald-100' },
+            { name: 'Cyan', color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
+            { name: 'Merah Jambu', color: 'text-rose-600', bgColor: 'bg-rose-100' },
+            { name: 'Teal', color: 'text-teal-600', bgColor: 'bg-teal-100' },
+            { name: 'Oren', color: 'text-orange-600', bgColor: 'bg-orange-100' },
+            { name: 'Merah', color: 'text-red-600', bgColor: 'bg-red-100' }
         ];
 
         const App = () => {
+            // Navigation state: 'home', 'rumah-sukan', 'jadual-kelas', 'pdf-viewer'
+            const [activePage, setActivePage] = React.useState('home');
+            const [selectedPdfClass, setSelectedPdfClass] = React.useState(null);
+
             const [showModal, setShowModal] = React.useState(false);
             const [modalContent, setModalContent] = React.useState({ title: '', content: null });
             
@@ -141,20 +180,38 @@
             // Admin states
             const [isAdminMode, setIsAdminMode] = React.useState(false);
             const [showAdminDashboard, setShowAdminDashboard] = React.useState(false);
+            const [adminTab, setAdminTab] = React.useState('menu'); // 'menu', 'pengumuman', 'jadual', 'tetapan'
             const [adminPassword, setAdminPassword] = React.useState('');
             const [showAdminLogin, setShowAdminLogin] = React.useState(false);
             const [loginError, setLoginError] = React.useState('');
             
             // Dynamic Data states
+            const [portalSettings, setPortalSettings] = React.useState({
+                title: 'PORTAL SKPK MIRI',
+                subtitle: 'Portal Rasmi Sekolah',
+                rekodBaikUrl: '',
+                rekodSalahLakuUrl: '',
+                facebookUrl: '#',
+                tiktokUrl: '#',
+                youtubeUrl: '#'
+            });
             const [menuItems, setMenuItems] = React.useState(initialMenuItems);
+            const [jadualKelas, setJadualKelas] = React.useState(defaultJadualKelas);
             const [announcement, setAnnouncement] = React.useState({ active: false, text: "Selamat datang ke Portal SKPK Miri", showOnLoad: false, imageUrl: null, popupMode: 'both' });
 
             // Admin edit states
             const [editingMenuId, setEditingMenuId] = React.useState(null);
-            const [editMenuForm, setEditMenuForm] = React.useState({ title: '', url: '', icon: '', actionType: 'link' });
+            const [editMenuForm, setEditMenuForm] = React.useState({ title: '', url: '', icon: 'link', actionType: 'link', color: 'text-blue-600', bgColor: 'bg-blue-100', hidden: false });
             const [isAddingNew, setIsAddingNew] = React.useState(false);
             const [formError, setFormError] = React.useState('');
             const [isUploading, setIsUploading] = React.useState(false);
+            const [newClassName, setNewClassName] = React.useState('');
+            const [toastMessage, setToastMessage] = React.useState('');
+
+            const showToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(''), 3000);
+            };
 
             React.useEffect(() => {
                 const todayStr = new Date().toISOString().split('T')[0];
@@ -180,59 +237,49 @@
                     if (doc.exists) {
                         const data = doc.data();
                         
-                        // Parse & Merge Menu
+                        if (data.portalSettings) {
+                            setPortalSettings(prev => ({ ...prev, ...data.portalSettings }));
+                        }
+
+                        if (data.jadualKelas && Array.isArray(data.jadualKelas) && data.jadualKelas.length > 0) {
+                            setJadualKelas(data.jadualKelas);
+                        }
+
                         if (data.menus) {
-                            const formattedMenus = data.menus.map(m => {
-                                if (!m.actionType) {
-                                    if (m.isStatic) {
-                                       if (m.popup && m.popup.content === 'rumah-sukan') return {...m, actionType: 'popup-custom', popupContentId: 'rumah-sukan', popupTitle: m.popup.title};
-                                       if (m.popup && m.popup.content === 'jadual-baju') return {...m, actionType: 'popup-custom', popupContentId: 'jadual-baju', popupTitle: m.popup.title};
-                                       if (m.popup && m.popup.content === 'minggu-sukan') return {...m, actionType: 'popup-custom', popupContentId: 'minggu-sukan', popupTitle: m.popup.title};
-                                    }
-                                    return {...m, actionType: 'link'};
+                            let formattedMenus = data.menus.map(m => {
+                                // Migrate Rumah Sukan to page view
+                                if (m.id === '4' || m.popupContentId === 'rumah-sukan') {
+                                    return { ...m, actionType: 'page-rumah-sukan' };
                                 }
-                                return m;
+                                // Migrate Jadual Waktu Kelas to PDF class list page
+                                if (m.id === '1') {
+                                    return { ...m, actionType: 'page-jadual' };
+                                }
+                                return { ...m, hidden: m.hidden || false };
                             });
                             
-                            const systemIds = ['7', '8', '9'];
-                            systemIds.forEach(id => {
-                                if (!formattedMenus.find(f => f.id === id)) {
-                                    const found = initialMenuItems.find(i => i.id === id);
-                                    if (found) formattedMenus.push(found);
-                                }
-                            });
+                            // Ensure Galeri Sekolah (id '10') exists
+                            if (!formattedMenus.find(f => f.id === '10')) {
+                                const galeriMenu = initialMenuItems.find(i => i.id === '10');
+                                if (galeriMenu) formattedMenus.push(galeriMenu);
+                            }
+
                             setMenuItems(formattedMenus);
                         }
 
-                        // Set Announcement and manage logic for displaying based on Mode
                         if (data.announcement) {
                             setAnnouncement(data.announcement);
                             
                             if (data.announcement.active && data.announcement.showOnLoad && !hasShownAnnouncementRef.current) {
-                                const mode = data.announcement.popupMode || 'both'; // Default kepada both jika tiada data
-                                
-                                setModalContent({ 
-                                    title: '📢 PENGUMUMAN / NOTIS', 
-                                    content: (
-                                        <div className="flex flex-col gap-4 items-center w-full">
-                                            {(mode === 'both' || mode === 'image') && data.announcement.imageUrl && (
-                                                <img src={data.announcement.imageUrl} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[50vh]" />
-                                            )}
-                                            {(mode === 'both' || mode === 'text') && data.announcement.text && (
-                                                <div className="p-2 text-center text-md font-medium text-gray-800">
-                                                    {data.announcement.text}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )
-                                });
-                                setShowModal(true);
+                                openAnnouncementPopup(data.announcement);
                                 hasShownAnnouncementRef.current = true;
                             }
                         }
                     } else {
                         configRef.set({
                             menus: initialMenuItems,
+                            jadualKelas: defaultJadualKelas,
+                            portalSettings: portalSettings,
                             announcement: { active: false, text: "Selamat datang ke Portal SKPK Miri", showOnLoad: false, imageUrl: null, popupMode: 'both' }
                         });
                     }
@@ -246,6 +293,26 @@
                 };
             }, []);
 
+            const openAnnouncementPopup = (annData = announcement) => {
+                const mode = annData.popupMode || 'both';
+                setModalContent({ 
+                    title: '📢 PENGUMUMAN / NOTIS', 
+                    content: (
+                        <div className="flex flex-col gap-4 items-center w-full">
+                            {(mode === 'both' || mode === 'image') && annData.imageUrl && (
+                                <ZoomImage src={annData.imageUrl} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[50vh]" fallbackText="Gambar+Pengumuman" />
+                            )}
+                            {(mode === 'both' || mode === 'text') && annData.text && (
+                                <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl w-full text-center text-sm font-medium text-gray-800 whitespace-pre-line">
+                                    {annData.text}
+                                </div>
+                            )}
+                        </div>
+                    )
+                });
+                setShowModal(true);
+            };
+
             const handleAdminLogin = (e) => {
                 e.preventDefault();
                 setLoginError('');
@@ -254,6 +321,7 @@
                     setShowAdminDashboard(true);
                     setShowAdminLogin(false);
                     setAdminPassword('');
+                    showToast('Log masuk admin berjaya!');
                 } else {
                     setLoginError('Katalaluan salah! Sila cuba lagi.');
                 }
@@ -262,6 +330,7 @@
             const saveMenus = (newMenus) => {
                 setMenuItems(newMenus);
                 db.collection('portal_data').doc('config').set({ menus: newMenus }, { merge: true })
+                    .then(() => showToast('Menu dikemaskini di semua peranti'))
                     .catch(err => console.error("Ralat menyimpan menu:", err));
             };
 
@@ -271,12 +340,27 @@
                     .catch(err => console.error("Ralat menyimpan notis:", err));
             };
 
+            const savePortalSettings = (newSettings) => {
+                setPortalSettings(newSettings);
+                db.collection('portal_data').doc('config').set({ portalSettings: newSettings }, { merge: true })
+                    .then(() => showToast('Tetapan portal disimpan'))
+                    .catch(err => console.error("Ralat menyimpan tetapan:", err));
+            };
+
+            const saveJadualKelas = (newJadual) => {
+                setJadualKelas(newJadual);
+                db.collection('portal_data').doc('config').set({ jadualKelas: newJadual }, { merge: true })
+                    .then(() => showToast('Senarai jadual kelas dikemaskini'))
+                    .catch(err => {
+                        console.error("Ralat menyimpan jadual:", err);
+                        showToast('Ralat: Fail PDF mungkin terlalu besar (Maks ~700KB)');
+                    });
+            };
+
             const handleImageUpload = (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                
                 setIsUploading(true);
-
                 const reader = new FileReader();
                 reader.readAsDataURL(file);
                 reader.onload = (event) => {
@@ -287,22 +371,73 @@
                         let width = img.width;
                         let height = img.height;
                         const MAX_WIDTH = 800;
-
                         if (width > MAX_WIDTH) {
                             height *= MAX_WIDTH / width;
                             width = MAX_WIDTH;
                         }
-
                         canvas.width = width;
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        
                         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.6);
                         saveAnnouncement({...announcement, imageUrl: compressedDataUrl});
                         setIsUploading(false);
+                        showToast('Gambar pengumuman dimuat naik');
                     };
                 };
+            };
+
+            const handlePdfUpload = (classId, e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.type !== 'application/pdf') {
+                    showToast('Sila pilih fail format PDF sahaja.');
+                    return;
+                }
+                if (file.size > 750 * 1024) {
+                    showToast('Saiz PDF melebihi 750KB. Sila mampatkan fail dahulu.');
+                    return;
+                }
+                setIsUploading(true);
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const base64Pdf = event.target.result;
+                    const updated = jadualKelas.map(c => c.id === classId ? { ...c, pdfData: base64Pdf, fileName: file.name } : c);
+                    saveJadualKelas(updated);
+                    setIsUploading(false);
+                };
+                reader.readAsDataURL(file);
+            };
+
+            const handleDeletePdf = (classId) => {
+                const updated = jadualKelas.map(c => c.id === classId ? { ...c, pdfData: null, fileName: null } : c);
+                saveJadualKelas(updated);
+            };
+
+            const handleAddClass = () => {
+                if (!newClassName.trim()) return;
+                const newClass = { id: 'c' + Date.now(), name: newClassName.trim(), pdfData: null };
+                saveJadualKelas([...jadualKelas, newClass]);
+                setNewClassName('');
+            };
+
+            const handleDeleteClass = (classId) => {
+                saveJadualKelas(jadualKelas.filter(c => c.id !== classId));
+            };
+
+            const handleToggleHideMenu = (id) => {
+                const updated = menuItems.map(item => item.id === id ? { ...item, hidden: !item.hidden } : item);
+                saveMenus(updated);
+            };
+
+            const handleMoveMenu = (index, direction) => {
+                const newIndex = index + direction;
+                if (newIndex < 0 || newIndex >= menuItems.length) return;
+                const updated = [...menuItems];
+                const temp = updated[index];
+                updated[index] = updated[newIndex];
+                updated[newIndex] = temp;
+                saveMenus(updated);
             };
 
             const handleUpdateMenu = () => {
@@ -315,25 +450,15 @@
                 let updatedMenus;
                 if (isAddingNew) {
                     const newId = Date.now().toString();
-                    const colors = [
-                        { color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
-                        { color: 'text-blue-600', bgColor: 'bg-blue-100' },
-                        { color: 'text-amber-600', bgColor: 'bg-amber-100' },
-                        { color: 'text-purple-600', bgColor: 'bg-purple-100' },
-                        { color: 'text-emerald-600', bgColor: 'bg-emerald-100' },
-                        { color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
-                        { color: 'text-rose-600', bgColor: 'bg-rose-100' },
-                        { color: 'text-teal-600', bgColor: 'bg-teal-100' }
-                    ];
-                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-                    
                     const newItem = {
                         id: newId,
                         title: editMenuForm.title.toUpperCase(),
                         url: editMenuForm.url || '#',
                         icon: editMenuForm.icon || 'link',
                         actionType: 'link',
-                        ...randomColor
+                        color: editMenuForm.color,
+                        bgColor: editMenuForm.bgColor,
+                        hidden: false
                     };
                     updatedMenus = [...menuItems, newItem];
                 } else {
@@ -342,8 +467,10 @@
                             return { 
                                 ...item, 
                                 title: editMenuForm.title.toUpperCase(),
-                                url: editMenuForm.actionType === 'link' ? (editMenuForm.url || item.url) : item.url,
-                                icon: editMenuForm.icon || item.icon
+                                url: item.actionType === 'link' ? (editMenuForm.url || item.url) : item.url,
+                                icon: editMenuForm.icon || item.icon,
+                                color: editMenuForm.color || item.color,
+                                bgColor: editMenuForm.bgColor || item.bgColor
                             };
                         }
                         return item;
@@ -353,15 +480,15 @@
                 saveMenus(updatedMenus);
                 setEditingMenuId(null);
                 setIsAddingNew(false);
-                setEditMenuForm({ title: '', url: '', icon: '', actionType: 'link' });
+                setEditMenuForm({ title: '', url: '', icon: 'link', actionType: 'link', color: 'text-blue-600', bgColor: 'bg-blue-100', hidden: false });
             };
 
             const confirmDeleteMenu = (id) => {
                 setModalContent({
-                    title: 'Pengesahan',
+                    title: 'Pengesahan Padam',
                     content: (
                         <div className="flex flex-col items-center gap-4 p-4 w-full">
-                            <p className="text-center text-sm text-gray-600">Anda pasti mahu memadam pautan ini?</p>
+                            <p className="text-center text-sm text-gray-600">Anda pasti mahu memadam menu ini secara kekal?</p>
                             <div className="flex gap-2 w-full mt-2">
                                 <button onClick={() => setShowModal(false)} className="flex-1 py-2 bg-gray-100 rounded-lg font-semibold text-gray-700">Batal</button>
                                 <button onClick={() => { saveMenus(menuItems.filter(item => item.id !== id)); setShowModal(false); }} className="flex-1 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-white">Padam</button>
@@ -378,18 +505,10 @@
                     content: <div className="p-4 text-center text-gray-700 font-medium">{message}</div>
                 });
                 setShowModal(true);
-            }
+            };
 
             const getPopupContent = (type) => {
                 switch(type) {
-                    case 'rumah-sukan':
-                        return (
-                            <div className="grid grid-cols-3 gap-2">
-                                <button onClick={() => window.open('https://www.canva.com/design/DAGfgAn1odw/7yQsbNfTNSFrqwvH-V3qjw/view', '_blank')} className="p-1 rounded-lg overflow-hidden border bg-white shadow-sm hover:scale-105 transition-transform"><img src="charmander_2.png" className="w-full" alt="Charmander" onError={(e)=>e.target.src='https://placehold.co/100x100/f87171/white?text=Charmander'} /></button>
-                                <button onClick={() => window.open('https://www.canva.com/design/DAGfglCnsxw/8any-jTaFqAn2qrcoVKl5g/view', '_blank')} className="p-1 rounded-lg overflow-hidden border bg-white shadow-sm hover:scale-105 transition-transform"><img src="bulbasaur_2.png" className="w-full" alt="Bulbasaur" onError={(e)=>e.target.src='https://placehold.co/100x100/4ade80/white?text=Bulbasaur'} /></button>
-                                <button onClick={() => window.open('https://www.canva.com/design/DAGfgodsqO8/lvZ0uMGdXc-vZWw2Otb4Bw/view', '_blank')} className="p-1 rounded-lg overflow-hidden border bg-white shadow-sm hover:scale-105 transition-transform"><img src="squirtle_2.png" className="w-full" alt="Squirtle" onError={(e)=>e.target.src='https://placehold.co/100x100/60a5fa/white?text=Squirtle'} /></button>
-                            </div>
-                        );
                     case 'jadual-baju':
                         return (
                             <div className="flex flex-col gap-3 w-full">
@@ -411,7 +530,15 @@
                 <div className="min-h-screen bg-slate-100 flex justify-center">
                     <div className="w-full max-w-md bg-white shadow-2xl flex flex-col h-screen overflow-hidden relative">
                         
-                        {/* Bahagian Atas (Header) */}
+                        {/* Toast Notification */}
+                        {toastMessage && (
+                            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[120] bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+                                <Icon name="check-circle" size={14} className="text-emerald-400" />
+                                {toastMessage}
+                            </div>
+                        )}
+
+                        {/* Header */}
                         <div className="bg-white p-4 border-b flex items-center justify-between shrink-0 z-20">
                             <div className="flex items-center gap-3">
                                 <button 
@@ -422,7 +549,7 @@
                                     {isAdminMode && <div className="absolute -bottom-1 -right-1 bg-red-500 rounded-full p-0.5"><Icon name="shield-check" size={10} className="text-white" /></div>}
                                 </button>
                                 <div>
-                                    <h1 className="font-bold text-gray-800 text-[13px] sm:text-[15px] uppercase tracking-tight">PORTAL SKPK MIRI</h1>
+                                    <h1 className="font-bold text-gray-800 text-[13px] sm:text-[15px] uppercase tracking-tight">{portalSettings.title}</h1>
                                 </div>
                             </div>
                             <div className="flex flex-col items-end justify-center bg-slate-50 border px-2 py-1.5 rounded-lg">
@@ -435,53 +562,177 @@
                             </div>
                         </div>
 
-                        {}
-                        {/* Banner Pengumuman Bergerak (Marquee) Di Bawah Header */}
-                        {announcement.active && announcement.text && (
-                            <div className="bg-amber-100/80 border-b border-amber-200 p-2 shrink-0 flex items-center gap-2 overflow-hidden w-full z-10 relative">
-                                <div className="shrink-0 z-10 px-1 bg-amber-100">
-                                    <Icon name="bell" size={14} className="text-amber-700 animate-pulse" />
+                        {/* Banner Pengumuman Bergerak (Boleh diklik untuk buka semula pengumuman) */}
+                        {announcement.active && (announcement.text || announcement.imageUrl) && (
+                            <button 
+                                onClick={() => openAnnouncementPopup(announcement)}
+                                className="bg-amber-100/90 hover:bg-amber-200/80 border-b border-amber-200 p-2 shrink-0 flex items-center gap-2 overflow-hidden w-full z-10 relative transition-colors text-left"
+                                title="Tekan untuk lihat pengumuman semula"
+                            >
+                                <div className="shrink-0 z-10 px-1.5 py-0.5 bg-amber-500 text-white rounded-md flex items-center gap-1 text-[10px] font-bold">
+                                    <Icon name="bell" size={12} className="animate-pulse" />
+                                    NOTIS
                                 </div>
                                 <div className="marquee-container flex-1">
-                                    <span className="marquee-content text-xs font-semibold text-amber-800">{announcement.text}</span>
+                                    <span className="marquee-content text-xs font-semibold text-amber-900">
+                                        {announcement.text || "Tekan di sini untuk melihat pengumuman terkini"}
+                                    </span>
                                 </div>
-                            </div>
+                                <div className="shrink-0 z-10 text-amber-800 pr-1">
+                                    <Icon name="external-link" size={13} />
+                                </div>
+                            </button>
                         )}
 
-                        <div className="flex-1 overflow-y-auto p-4 hide-scrollbar bg-slate-50">
+                        <div className="flex-1 overflow-y-auto p-4 hide-scrollbar bg-slate-50 flex flex-col">
                             
-                            {}
                             {isAdminMode && showAdminDashboard ? (
-                                /* PAPARAN PENGURUSAN ADMIN */
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex items-center gap-2 mb-2">
+                                /* ================= PAPARAN PENGURUSAN ADMIN ================= */
+                                <div className="flex flex-col gap-4 pb-6">
+                                    <div className="flex items-center gap-2">
                                         <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
                                             <Icon name="layout-dashboard" size={20} />
                                         </div>
                                         <div>
-                                            <h2 className="font-bold text-gray-800 text-lg leading-tight">Papan Pemuka</h2>
-                                            <p className="text-[11px] text-gray-500">Uruskan kandungan portal di sini.</p>
+                                            <h2 className="font-bold text-gray-800 text-lg leading-tight">Panel Kawalan Admin</h2>
+                                            <p className="text-[11px] text-gray-500">Semua perubahan dikemaskini serta-merta di semua peranti.</p>
                                         </div>
                                     </div>
-                                    
-                                    {/* Admin: Tetapan Pengumuman & Pop-up */}
-                                    <div className="bg-white p-4 rounded-2xl border shadow-sm">
-                                        <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-                                            <Icon name="bell-ring" size={16} className="text-amber-500" /> Pengumuman & Notis
-                                        </h4>
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
-                                                <label className="text-xs font-semibold text-gray-700 flex-1">Aktifkan Notis Teks Bawah Logo?</label>
-                                                <input type="checkbox" checked={announcement.active} onChange={(e) => saveAnnouncement({...announcement, active: e.target.checked})} className="w-4 h-4 text-blue-600 rounded border-gray-300" />
+
+                                    {/* Tab Navigasi Admin */}
+                                    <div className="grid grid-cols-4 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+                                        {[
+                                            { id: 'menu', label: 'Menu', icon: 'list' },
+                                            { id: 'jadual', label: 'Jadual', icon: 'file-text' },
+                                            { id: 'pengumuman', label: 'Notis', icon: 'bell-ring' },
+                                            { id: 'tetapan', label: 'Tetapan', icon: 'settings' }
+                                        ].map(tab => (
+                                            <button 
+                                                key={tab.id}
+                                                onClick={() => setAdminTab(tab.id)}
+                                                className={`py-2 px-1 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 transition-all ${adminTab === tab.id ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:bg-white/50'}`}
+                                            >
+                                                <Icon name={tab.icon} size={14} />
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* TAB 1: PENGURUSAN MENU */}
+                                    {adminTab === 'menu' && (
+                                        <div className="bg-white p-4 rounded-2xl border shadow-sm">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h4 className="text-sm font-bold text-gray-700 flex items-center gap-2">
+                                                    <Icon name="list" size={16} className="text-blue-500" /> Senarai Menu Portal
+                                                </h4>
+                                                <button 
+                                                    onClick={() => { setIsAddingNew(true); setEditingMenuId(null); setEditMenuForm({ title: '', url: '', icon: 'link', actionType: 'link', color: 'text-blue-600', bgColor: 'bg-blue-100', hidden: false }); setFormError(''); }} 
+                                                    className="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 font-semibold shadow-sm transition-colors flex items-center gap-1"
+                                                >
+                                                    <Icon name="plus" size={14} /> Tambah
+                                                </button>
                                             </div>
+                                            <div className="space-y-2.5">
+                                                {menuItems.map((item, idx) => (
+                                                    <div key={item.id} className={`flex flex-col gap-2 p-3 border rounded-xl transition-colors ${item.hidden ? 'bg-gray-100 border-dashed opacity-75' : 'bg-slate-50'}`}>
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                                                                <div className={`p-1.5 rounded-md ${item.bgColor} ${item.color} shrink-0`}><Icon name={item.icon} size={14} /></div>
+                                                                <div className="min-w-0">
+                                                                    <span className="text-xs font-bold text-gray-800 truncate block">{item.title}</span>
+                                                                    {item.hidden && <span className="text-[9px] bg-gray-600 text-white px-1.5 py-0.5 rounded font-semibold">DISEMBUNYIKAN</span>}
+                                                                </div>
+                                                            </div>
+                                                            <div className="flex gap-1 shrink-0">
+                                                                <button onClick={() => handleMoveMenu(idx, -1)} disabled={idx === 0} className="p-1.5 text-gray-500 bg-white border rounded-lg hover:bg-gray-100 disabled:opacity-30" title="Naik atas"><Icon name="arrow-up" size={12} /></button>
+                                                                <button onClick={() => handleMoveMenu(idx, 1)} disabled={idx === menuItems.length - 1} className="p-1.5 text-gray-500 bg-white border rounded-lg hover:bg-gray-100 disabled:opacity-30" title="Turun bawah"><Icon name="arrow-down" size={12} /></button>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center justify-between border-t pt-2 mt-1">
+                                                            <span className="text-[10px] text-gray-500 truncate max-w-[160px]">
+                                                                {item.actionType === 'link' ? item.url : 'Sistem / Terbina Dalam'}
+                                                            </span>
+                                                            <div className="flex gap-1.5">
+                                                                <button onClick={() => handleToggleHideMenu(item.id)} className={`p-1.5 border shadow-sm rounded-lg text-[10px] font-bold flex items-center gap-1 ${item.hidden ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-white text-gray-600 hover:bg-gray-100'}`} title={item.hidden ? "Tunjukkan" : "Sembunyikan"}>
+                                                                    <Icon name={item.hidden ? 'eye-off' : 'eye'} size={13} />
+                                                                </button>
+                                                                <button onClick={() => { setEditingMenuId(item.id); setIsAddingNew(false); setEditMenuForm({ title: item.title, url: item.url || '', icon: item.icon, actionType: item.actionType, color: item.color, bgColor: item.bgColor, hidden: item.hidden }); setFormError(''); }} className="p-1.5 text-blue-600 bg-white border shadow-sm hover:bg-blue-50 rounded-lg" title="Kemaskini"><Icon name="edit-2" size={13} /></button>
+                                                                <button onClick={() => confirmDeleteMenu(item.id)} className="p-1.5 text-red-600 bg-white border shadow-sm hover:bg-red-50 rounded-lg" title="Padam"><Icon name="trash-2" size={13} /></button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* TAB 2: MUAT NAIK PDF JADUAL WAKTU KELAS */}
+                                    {adminTab === 'jadual' && (
+                                        <div className="bg-white p-4 rounded-2xl border shadow-sm">
+                                            <h4 className="text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                                <Icon name="calendar-clock" size={16} className="text-blue-500" /> Urus PDF Jadual Kelas
+                                            </h4>
+                                            <p className="text-[10px] text-gray-500 mb-3">Muat naik fail PDF (disyorkan di bawah 750KB supaya pantas dipaparkan di semua peranti).</p>
                                             
-                                            <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
-                                                <label className="text-xs font-semibold text-gray-700 flex-1">Pop-up Semasa Buka Portal?</label>
-                                                <input type="checkbox" checked={announcement.showOnLoad} onChange={(e) => saveAnnouncement({...announcement, showOnLoad: e.target.checked})} className="w-4 h-4 text-blue-600 rounded border-gray-300" />
+                                            {/* Tambah Kelas Baru */}
+                                            <div className="flex gap-2 mb-4">
+                                                <input 
+                                                    type="text" 
+                                                    value={newClassName}
+                                                    onChange={e => setNewClassName(e.target.value)}
+                                                    placeholder="Nama kelas baru..."
+                                                    className="flex-1 border rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                                />
+                                                <button onClick={handleAddClass} className="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-bold hover:bg-blue-700">+ Tambah</button>
                                             </div>
 
-                                            {announcement.showOnLoad && (
-                                                <div className="flex items-center justify-between bg-blue-50/50 p-2 rounded-lg border border-blue-100">
+                                            <div className="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
+                                                {jadualKelas.map(cls => (
+                                                    <div key={cls.id} className="bg-slate-50 p-3 rounded-xl border flex flex-col gap-2">
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="text-xs font-bold text-gray-800">{cls.name}</span>
+                                                            <div className="flex items-center gap-1.5">
+                                                                {cls.pdfData ? (
+                                                                    <span className="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">PDF Ada</span>
+                                                                ) : (
+                                                                    <span className="text-[9px] bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium">Tiada PDF</span>
+                                                                )}
+                                                                <button onClick={() => handleDeleteClass(cls.id)} className="text-red-500 hover:bg-red-50 p-1 rounded"><Icon name="trash-2" size={12} /></button>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
+                                                            <label className="flex-1 cursor-pointer bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 text-[11px] font-semibold py-1.5 px-3 rounded-lg text-center transition-colors">
+                                                                {cls.pdfData ? 'Ganti Fail PDF' : 'Muat Naik PDF'}
+                                                                <input type="file" accept="application/pdf" className="hidden" onChange={(e) => handlePdfUpload(cls.id, e)} />
+                                                            </label>
+                                                            {cls.pdfData && (
+                                                                <button onClick={() => handleDeletePdf(cls.id)} className="bg-red-50 text-red-600 border border-red-200 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:bg-red-100">Buang PDF</button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* TAB 3: PENGUMUMAN & NOTIS */}
+                                    {adminTab === 'pengumuman' && (
+                                        <div className="bg-white p-4 rounded-2xl border shadow-sm">
+                                            <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                                                <Icon name="bell-ring" size={16} className="text-amber-500" /> Pengumuman & Notis
+                                            </h4>
+                                            <div className="space-y-3">
+                                                <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg border">
+                                                    <label className="text-xs font-semibold text-gray-700 flex-1">Aktifkan Banner Notis Bawah Header?</label>
+                                                    <input type="checkbox" checked={announcement.active} onChange={(e) => saveAnnouncement({...announcement, active: e.target.checked})} className="w-4 h-4 text-blue-600 rounded border-gray-300" />
+                                                </div>
+                                                
+                                                <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg border">
+                                                    <label className="text-xs font-semibold text-gray-700 flex-1">Pop-up Automatik Semasa Buka Portal?</label>
+                                                    <input type="checkbox" checked={announcement.showOnLoad} onChange={(e) => saveAnnouncement({...announcement, showOnLoad: e.target.checked})} className="w-4 h-4 text-blue-600 rounded border-gray-300" />
+                                                </div>
+
+                                                <div className="flex items-center justify-between bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
                                                     <label className="text-xs font-semibold text-blue-800 flex-1">Mod Paparan Pop-up</label>
                                                     <select 
                                                         value={announcement.popupMode || 'both'} 
@@ -493,80 +744,233 @@
                                                         <option value="image">Gambar Sahaja</option>
                                                     </select>
                                                 </div>
-                                            )}
 
-                                            <textarea 
-                                                value={announcement.text} 
-                                                onChange={(e) => saveAnnouncement({...announcement, text: e.target.value})}
-                                                placeholder="Taip teks pengumuman di sini..." 
-                                                className="w-full p-3 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none mt-2" 
-                                                rows="3"
-                                            />
-                                            
-                                            {/* Muat Naik Gambar Pop-up Sahaja */}
-                                            <div className="bg-slate-50 p-3 rounded-xl border">
-                                                <label className="text-xs font-semibold text-gray-700 block mb-2">Gambar Pengumuman (Untuk Pop-up)</label>
+                                                <div>
+                                                    <label className="text-xs font-semibold text-gray-700 block mb-1">Teks Pengumuman</label>
+                                                    <textarea 
+                                                        value={announcement.text} 
+                                                        onChange={(e) => saveAnnouncement({...announcement, text: e.target.value})}
+                                                        placeholder="Taip teks pengumuman di sini..." 
+                                                        className="w-full p-3 border rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+                                                        rows="3"
+                                                    />
+                                                </div>
                                                 
-                                                {announcement.imageUrl && (
-                                                    <div className="relative mb-3 inline-block">
-                                                        <img src={announcement.imageUrl} alt="Preview" className="h-28 w-auto object-cover rounded-lg border shadow-sm" />
-                                                        <button onClick={() => saveAnnouncement({...announcement, imageUrl: null})} className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600"><Icon name="x" size={12}/></button>
-                                                    </div>
-                                                )}
-                                                
-                                                <input 
-                                                    type="file" 
-                                                    accept="image/*"
-                                                    onChange={handleImageUpload}
-                                                    disabled={isUploading}
-                                                    className="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
-                                                />
-                                                {isUploading && <p className="text-[10px] text-blue-500 font-medium mt-1 animate-pulse">Sedang memproses gambar...</p>}
-                                                <p className="text-[10px] text-gray-400 mt-1">Sila pilih fail imej berukuran kecil.</p>
+                                                <div className="bg-slate-50 p-3 rounded-xl border">
+                                                    <label className="text-xs font-semibold text-gray-700 block mb-2">Gambar Pengumuman (Untuk Pop-up)</label>
+                                                    {announcement.imageUrl && (
+                                                        <div className="relative mb-3 inline-block">
+                                                            <img src={announcement.imageUrl} alt="Preview" className="h-28 w-auto object-cover rounded-lg border shadow-sm" />
+                                                            <button onClick={() => saveAnnouncement({...announcement, imageUrl: null})} className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600"><Icon name="x" size={12}/></button>
+                                                        </div>
+                                                    )}
+                                                    <input 
+                                                        type="file" 
+                                                        accept="image/*"
+                                                        onChange={handleImageUpload}
+                                                        disabled={isUploading}
+                                                        className="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+                                                    />
+                                                    {isUploading && <p className="text-[10px] text-blue-500 font-medium mt-1 animate-pulse">Sedang memproses gambar...</p>}
+                                                </div>
                                             </div>
                                         </div>
+                                    )}
+
+                                    {/* TAB 4: TETAPAN PORTAL (Rekod & Media Sosial) */}
+                                    {adminTab === 'tetapan' && (
+                                        <div className="bg-white p-4 rounded-2xl border shadow-sm space-y-4">
+                                            <h4 className="text-sm font-bold text-gray-700 flex items-center gap-2">
+                                                <Icon name="settings" size={16} className="text-slate-600" /> Tetapan Am & Pautan Sistem
+                                            </h4>
+                                            <div className="space-y-3">
+                                                <div>
+                                                    <label className="text-[11px] font-bold text-gray-600 block mb-1">Tajuk Utama Portal</label>
+                                                    <input type="text" value={portalSettings.title} onChange={e => setPortalSettings({...portalSettings, title: e.target.value})} className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <hr />
+                                                <p className="text-[11px] font-bold text-gray-700">Pautan Rekod Amalan Murid</p>
+                                                <div>
+                                                    <label className="text-[10px] text-gray-500 block mb-1">URL Rekod Amalan Baik</label>
+                                                    <input type="url" value={portalSettings.rekodBaikUrl} onChange={e => setPortalSettings({...portalSettings, rekodBaikUrl: e.target.value})} placeholder="https://..." className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] text-gray-500 block mb-1">URL Rekod Salah Laku</label>
+                                                    <input type="url" value={portalSettings.rekodSalahLakuUrl} onChange={e => setPortalSettings({...portalSettings, rekodSalahLakuUrl: e.target.value})} placeholder="https://..." className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <hr />
+                                                <p className="text-[11px] font-bold text-gray-700">Pautan Media Sosial</p>
+                                                <div>
+                                                    <label className="text-[10px] text-gray-500 block mb-1">URL Facebook</label>
+                                                    <input type="url" value={portalSettings.facebookUrl} onChange={e => setPortalSettings({...portalSettings, facebookUrl: e.target.value})} placeholder="https://facebook.com/..." className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] text-gray-500 block mb-1">URL TikTok</label>
+                                                    <input type="url" value={portalSettings.tiktokUrl} onChange={e => setPortalSettings({...portalSettings, tiktokUrl: e.target.value})} placeholder="https://tiktok.com/@..." className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[10px] text-gray-500 block mb-1">URL YouTube</label>
+                                                    <input type="url" value={portalSettings.youtubeUrl} onChange={e => setPortalSettings({...portalSettings, youtubeUrl: e.target.value})} placeholder="https://youtube.com/..." className="w-full border rounded-xl px-3 py-2 text-xs" />
+                                                </div>
+                                                <button onClick={() => savePortalSettings(portalSettings)} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition-colors">
+                                                    Simpan Semua Tetapan
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                            ) : activePage === 'rumah-sukan' ? (
+                                /* ================= HALAMAN PENUH: RUMAH SUKAN (VERTICAL) ================= */
+                                <div className="flex flex-col flex-1 gap-4 h-full">
+                                    <div className="flex items-center gap-3 shrink-0">
+                                        <button onClick={() => setActivePage('home')} className="p-2 bg-white border rounded-xl shadow-sm hover:bg-slate-100 text-gray-700">
+                                            <Icon name="arrow-left" size={20} />
+                                        </button>
+                                        <div>
+                                            <h2 className="font-bold text-gray-800 text-base">RUMAH SUKAN</h2>
+                                            <p className="text-[11px] text-gray-500">Pilih rumah sukan untuk lihat senarai & info.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex-1 flex flex-col gap-4 pb-4">
+                                        <button 
+                                            onClick={() => window.open('https://www.canva.com/design/DAGfgAn1odw/7yQsbNfTNSFrqwvH-V3qjw/view', '_blank')} 
+                                            className="flex-1 w-full bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-3xl p-4 shadow-md flex items-center justify-between hover:scale-[1.01] transition-transform"
+                                        >
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-20 h-20 bg-white/95 rounded-2xl p-1.5 shadow-inner flex items-center justify-center">
+                                                    <img src="charmander_2.png" className="w-full h-full object-contain" alt="Charmander" onError={(e)=>e.target.src='https://placehold.co/100x100/f87171/white?text=Charmander'} />
+                                                </div>
+                                                <div className="text-left">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Rumah Merah</span>
+                                                    <h3 className="text-xl font-extrabold mt-1">CHARMANDER</h3>
+                                                </div>
+                                            </div>
+                                            <Icon name="chevron-right" size={28} className="text-white/80" />
+                                        </button>
+
+                                        <button 
+                                            onClick={() => window.open('https://www.canva.com/design/DAGfglCnsxw/8any-jTaFqAn2qrcoVKl5g/view', '_blank')} 
+                                            className="flex-1 w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-3xl p-4 shadow-md flex items-center justify-between hover:scale-[1.01] transition-transform"
+                                        >
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-20 h-20 bg-white/95 rounded-2xl p-1.5 shadow-inner flex items-center justify-center">
+                                                    <img src="bulbasaur_2.png" className="w-full h-full object-contain" alt="Bulbasaur" onError={(e)=>e.target.src='https://placehold.co/100x100/4ade80/white?text=Bulbasaur'} />
+                                                </div>
+                                                <div className="text-left">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Rumah Hijau</span>
+                                                    <h3 className="text-xl font-extrabold mt-1">BULBASAUR</h3>
+                                                </div>
+                                            </div>
+                                            <Icon name="chevron-right" size={28} className="text-white/80" />
+                                        </button>
+
+                                        <button 
+                                            onClick={() => window.open('https://www.canva.com/design/DAGfgodsqO8/lvZ0uMGdXc-vZWw2Otb4Bw/view', '_blank')} 
+                                            className="flex-1 w-full bg-gradient-to-r from-blue-500 to-cyan-600 text-white rounded-3xl p-4 shadow-md flex items-center justify-between hover:scale-[1.01] transition-transform"
+                                        >
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-20 h-20 bg-white/95 rounded-2xl p-1.5 shadow-inner flex items-center justify-center">
+                                                    <img src="squirtle_2.png" className="w-full h-full object-contain" alt="Squirtle" onError={(e)=>e.target.src='https://placehold.co/100x100/60a5fa/white?text=Squirtle'} />
+                                                </div>
+                                                <div className="text-left">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Rumah Biru</span>
+                                                    <h3 className="text-xl font-extrabold mt-1">SQUIRTLE</h3>
+                                                </div>
+                                            </div>
+                                            <Icon name="chevron-right" size={28} className="text-white/80" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                            ) : activePage === 'jadual-kelas' ? (
+                                /* ================= HALAMAN PENUH: SENARAI JADUAL WAKTU KELAS ================= */
+                                <div className="flex flex-col gap-3 pb-6">
+                                    <div className="flex items-center gap-3 mb-1">
+                                        <button onClick={() => setActivePage('home')} className="p-2 bg-white border rounded-xl shadow-sm hover:bg-slate-100 text-gray-700">
+                                            <Icon name="arrow-left" size={20} />
+                                        </button>
+                                        <div>
+                                            <h2 className="font-bold text-gray-800 text-base">JADUAL WAKTU KELAS</h2>
+                                            <p className="text-[11px] text-gray-500">Pilih kelas untuk paparan PDF jadual waktu.</p>
+                                        </div>
                                     </div>
 
-                                    {}
-                                    <div className="bg-white p-4 rounded-2xl border shadow-sm">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <h4 className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                                                <Icon name="list" size={16} className="text-blue-500" /> Senarai Pautan
-                                            </h4>
+                                    <div className="grid grid-cols-1 gap-2.5">
+                                        {jadualKelas.map(cls => (
                                             <button 
-                                                onClick={() => { setIsAddingNew(true); setEditingMenuId(null); setEditMenuForm({ title: '', url: '', icon: 'link', actionType: 'link' }); setFormError(''); }} 
-                                                className="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 font-semibold shadow-sm transition-colors flex items-center gap-1"
+                                                key={cls.id}
+                                                onClick={() => {
+                                                    if (cls.pdfData) {
+                                                        setSelectedPdfClass(cls);
+                                                        setActivePage('pdf-viewer');
+                                                    } else {
+                                                        showInfoMessage(`Jadual waktu PDF bagi kelas ${cls.name} belum dimuat naik oleh Admin.`);
+                                                    }
+                                                }}
+                                                className="w-full bg-white border p-3.5 rounded-2xl shadow-sm flex items-center justify-between hover:bg-blue-50/50 transition-colors"
                                             >
-                                                <Icon name="plus" size={14} /> Tambah
-                                            </button>
-                                        </div>
-                                        <div className="space-y-2">
-                                            {menuItems.map(item => (
-                                                <div key={item.id} className="flex flex-col gap-1.5 bg-slate-50 p-3 border rounded-xl hover:bg-slate-100 transition-colors">
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                                                            <div className={`p-1.5 rounded-md ${item.bgColor} ${item.color} shrink-0`}><Icon name={item.icon} size={14} /></div>
-                                                            <span className="text-xs font-bold text-gray-800 truncate">{item.title}</span>
-                                                        </div>
-                                                        <div className="flex gap-1.5 shrink-0 ml-2">
-                                                            <button onClick={() => { setEditingMenuId(item.id); setIsAddingNew(false); setEditMenuForm({ title: item.title, url: item.url || '', icon: item.icon, actionType: item.actionType }); setFormError(''); }} className="p-1.5 text-blue-600 bg-white border shadow-sm hover:bg-blue-50 rounded-lg"><Icon name="edit-2" size={14} /></button>
-                                                            <button onClick={() => confirmDeleteMenu(item.id)} className="p-1.5 text-red-600 bg-white border shadow-sm hover:bg-red-50 rounded-lg"><Icon name="trash-2" size={14} /></button>
-                                                        </div>
+                                                <div className="flex items-center gap-3">
+                                                    <div className={`p-2.5 rounded-xl ${cls.pdfData ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400'}`}>
+                                                        <Icon name="file-text" size={20} />
                                                     </div>
-                                                    {item.actionType === 'link' ? (
-                                                        <span className="text-[10px] text-gray-500 truncate">{item.url}</span>
-                                                    ) : (
-                                                        <span className="text-[10px] bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium w-max">Sistem / Terbina Dalam</span>
-                                                    )}
+                                                    <div className="text-left">
+                                                        <h3 className="font-bold text-gray-800 text-sm">{cls.name}</h3>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            {cls.pdfData ? 'Tekan untuk papar & muat turun PDF' : 'Belum dimuat naik'}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            ))}
-                                        </div>
+                                                <Icon name="chevron-right" size={18} className="text-gray-300" />
+                                            </button>
+                                        ))}
                                     </div>
-                                    <div className="h-4"></div>
                                 </div>
+
+                            ) : activePage === 'pdf-viewer' && selectedPdfClass ? (
+                                /* ================= HALAMAN PENUH: PAPARAN & MUAT TURUN PDF ================= */
+                                <div className="flex flex-col flex-1 h-full gap-3">
+                                    <div className="flex items-center justify-between gap-2 shrink-0">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <button onClick={() => setActivePage('jadual-kelas')} className="p-2 bg-white border rounded-xl shadow-sm hover:bg-slate-100 text-gray-700 shrink-0">
+                                                <Icon name="arrow-left" size={18} />
+                                            </button>
+                                            <div className="min-w-0">
+                                                <h2 className="font-bold text-gray-800 text-sm truncate">{selectedPdfClass.name}</h2>
+                                                <p className="text-[10px] text-gray-500 truncate">Jadual Waktu (PDF)</p>
+                                            </div>
+                                        </div>
+                                        <a 
+                                            href={selectedPdfClass.pdfData} 
+                                            download={`Jadual_${selectedPdfClass.name.replace(/\s+/g, '_')}.pdf`}
+                                            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0"
+                                        >
+                                            <Icon name="download" size={14} /> Muat Turun
+                                        </a>
+                                    </div>
+
+                                    <div className="flex-1 bg-white rounded-2xl border shadow-sm overflow-hidden min-h-[65vh] relative">
+                                        <object data={selectedPdfClass.pdfData} type="application/pdf" className="w-full h-full min-h-[65vh]">
+                                            <div className="flex flex-col items-center justify-center h-full p-6 text-center gap-3">
+                                                <Icon name="file-warning" size={40} className="text-amber-500" />
+                                                <p className="text-xs text-gray-600">Pelayar peranti anda tidak menyokong paparan PDF secara terus. Sila tekan butang muat turun di bawah.</p>
+                                                <a 
+                                                    href={selectedPdfClass.pdfData} 
+                                                    download={`Jadual_${selectedPdfClass.name.replace(/\s+/g, '_')}.pdf`}
+                                                    className="bg-blue-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow"
+                                                >
+                                                    <Icon name="download" size={16} /> Muat Turun Jadual PDF
+                                                </a>
+                                            </div>
+                                        </object>
+                                    </div>
+                                </div>
+
                             ) : (
-                                <div className="flex flex-col gap-3">
-                                    {menuItems.map(item => {
+                                /* ================= HALAMAN UTAMA (HOME) ================= */
+                                <div className="flex flex-col gap-3 pb-4">
+                                    {menuItems.filter(item => !item.hidden).map(item => {
                                         const isDropdownRekod = item.actionType === 'dropdown-rekod';
                                         const isDropdownSosial = item.actionType === 'dropdown-sosial';
                                         const isDropdown = isDropdownRekod || isDropdownSosial;
@@ -582,6 +986,8 @@
                                                 <button 
                                                     onClick={() => {
                                                         if (item.actionType === 'link') window.open(item.url, '_blank');
+                                                        else if (item.actionType === 'page-rumah-sukan') setActivePage('rumah-sukan');
+                                                        else if (item.actionType === 'page-jadual') setActivePage('jadual-kelas');
                                                         else if (item.actionType === 'popup-custom') {
                                                             setModalContent({ title: item.popupTitle || item.title, content: getPopupContent(item.popupContentId) });
                                                             setShowModal(true);
@@ -595,21 +1001,35 @@
                                                     <Icon name={isDropdown ? (isOpen ? "chevron-up" : "chevron-down") : "chevron-right"} size={20} className={isDropdown ? "text-gray-400" : "text-gray-300"} />
                                                 </button>
 
-                                                {/* Komponen Bawah Khas: Rekod Amalan */}
+                                                {/* Rekod Amalan */}
                                                 {isDropdownRekod && showRekodMenu && (
                                                     <div className="flex flex-col gap-2 pl-4">
-                                                        <button onClick={() => showInfoMessage('Sistem Rekod Amalan Baik sedang dikemaskini.')} className="p-4 bg-white border rounded-xl text-left text-sm font-medium text-green-700 shadow-sm hover:bg-green-50 transition-colors">✓ Rekod Amalan Baik</button>
-                                                        <button onClick={() => showInfoMessage('Sistem Rekod Salah Laku sedang dikemaskini.')} className="p-4 bg-white border rounded-xl text-left text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition-colors">⚠ Rekod Salah Laku</button>
+                                                        <button 
+                                                            onClick={() => portalSettings.rekodBaikUrl ? window.open(portalSettings.rekodBaikUrl, '_blank') : showInfoMessage('Sistem Rekod Amalan Baik sedang dikemaskini.')} 
+                                                            className="p-4 bg-white border rounded-xl text-left text-sm font-medium text-green-700 shadow-sm hover:bg-green-50 transition-colors"
+                                                        >✓ Rekod Amalan Baik</button>
+                                                        <button 
+                                                            onClick={() => portalSettings.rekodSalahLakuUrl ? window.open(portalSettings.rekodSalahLakuUrl, '_blank') : showInfoMessage('Sistem Rekod Salah Laku sedang dikemaskini.')} 
+                                                            className="p-4 bg-white border rounded-xl text-left text-sm font-medium text-red-700 shadow-sm hover:bg-red-50 transition-colors"
+                                                        >⚠ Rekod Salah Laku</button>
                                                     </div>
                                                 )}
 
-                                                {/* Komponen Bawah Khas: Media Sosial */}
+                                                {/* Media Sosial */}
                                                 {isDropdownSosial && showSocialMenu && (
-                                                    <div className="grid grid-cols-2 gap-3 pb-4 pt-1">
-                                                        {[ {name:'Facebook', img:'facebook.png', link:'#'}, {name:'TikTok', img:'tiktok.png', link:'#'}, {name:'YouTube', img:'youtube.png', link:'#'}].map((s,i) => (
-                                                            <button key={i} onClick={() => showInfoMessage(`Pautan ${s.name} sedang dikemaskini.`)} className="bg-white border rounded-xl p-4 flex flex-col items-center justify-center gap-2 shadow-sm hover:scale-[1.02] transition-transform">
-                                                                <img src={s.img} alt={s.name} className="w-10 h-10 object-contain" onError={(e)=>e.target.src=`https://placehold.co/40x40/e2e8f0/64748b?text=${s.name.charAt(0)}`} />
-                                                                <span className="text-xs font-bold text-gray-700">{s.name}</span>
+                                                    <div className="grid grid-cols-3 gap-2.5 pb-2 pt-1">
+                                                        {[
+                                                            { name:'Facebook', img:'facebook.png', link: portalSettings.facebookUrl },
+                                                            { name:'TikTok', img:'tiktok.png', link: portalSettings.tiktokUrl },
+                                                            { name:'YouTube', img:'youtube.png', link: portalSettings.youtubeUrl }
+                                                        ].map((s,i) => (
+                                                            <button 
+                                                                key={i} 
+                                                                onClick={() => s.link && s.link !== '#' ? window.open(s.link, '_blank') : showInfoMessage(`Pautan ${s.name} sedang dikemaskini.`)} 
+                                                                className="bg-white border rounded-xl p-3 flex flex-col items-center justify-center gap-2 shadow-sm hover:scale-[1.02] transition-transform"
+                                                            >
+                                                                <img src={s.img} alt={s.name} className="w-9 h-9 object-contain" onError={(e)=>e.target.src=`https://placehold.co/40x40/e2e8f0/64748b?text=${s.name.charAt(0)}`} />
+                                                                <span className="text-[11px] font-bold text-gray-700">{s.name}</span>
                                                             </button>
                                                         ))}
                                                     </div>
@@ -621,8 +1041,7 @@
                             )}
                         </div>
 
-                        {}
-                        {/* Bar Navigasi Bawah Untuk Admin Apabila Log Masuk */}
+                        {/* Bar Navigasi Bawah Untuk Admin */}
                         {isAdminMode && (
                             <div className="bg-slate-800 text-white p-3 shrink-0 flex items-center justify-between rounded-t-xl shadow-lg mt-auto z-10 relative">
                                 <div className="flex items-center gap-2">
@@ -631,7 +1050,7 @@
                                 </div>
                                 <div className="flex gap-2">
                                     <button onClick={() => setShowAdminDashboard(!showAdminDashboard)} className="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1.5 rounded-md font-medium transition-colors">
-                                        {showAdminDashboard ? 'Lihat Portal' : 'Papan Pemuka'}
+                                        {showAdminDashboard ? 'Lihat Portal' : 'Panel Admin'}
                                     </button>
                                     <button onClick={() => { setIsAdminMode(false); setShowAdminDashboard(false); }} className="bg-slate-600 hover:bg-slate-500 text-white text-xs px-3 py-1.5 rounded-md font-medium transition-colors">
                                         Log Keluar
@@ -649,9 +1068,7 @@
                                     </div>
                                     <h3 className="font-bold text-center text-gray-800 mb-2">Log Masuk Admin</h3>
                                     <p className="text-xs text-center text-gray-500 mb-4">Sila masukkan katalaluan untuk mengakses panel kawalan.</p>
-                                    
                                     {loginError && <p className="text-xs text-red-500 text-center bg-red-50 p-2 rounded-lg mb-3 border border-red-100">{loginError}</p>}
-                                    
                                     <input 
                                         type="password" 
                                         value={adminPassword}
@@ -671,15 +1088,13 @@
                         {/* Modal Tambah/Kemaskini Menu */}
                         {(editingMenuId || isAddingNew) && (
                             <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => { setEditingMenuId(null); setIsAddingNew(false); }}>
-                                <div className="bg-white rounded-3xl p-6 w-full max-w-xs shadow-xl flex flex-col" onClick={e => e.stopPropagation()}>
-                                    <h3 className="font-bold text-gray-800 mb-4 text-lg border-b pb-2">{isAddingNew ? 'Tambah Pautan Baru' : 'Kemaskini Pautan'}</h3>
-                                    
+                                <div className="bg-white rounded-3xl p-6 w-full max-w-xs shadow-xl flex flex-col max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                                    <h3 className="font-bold text-gray-800 mb-4 text-lg border-b pb-2">{isAddingNew ? 'Tambah Menu Baru' : 'Kemaskini Menu'}</h3>
                                     {formError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded-lg mb-3 border border-red-100">{formError}</p>}
-                                    
                                     <div className="space-y-4">
                                         <div>
                                             <label className="text-xs font-bold text-gray-700 mb-1.5 block">Tajuk Butang Menu <span className="text-red-500">*</span></label>
-                                            <input type="text" value={editMenuForm.title} onChange={e=>setEditMenuForm({...editMenuForm, title: e.target.value})} className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: BUKU TEKS DIGITAL" />
+                                            <input type="text" value={editMenuForm.title} onChange={e=>setEditMenuForm({...editMenuForm, title: e.target.value})} className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: GALERI SEKOLAH" />
                                         </div>
                                         
                                         {editMenuForm.actionType === 'link' || isAddingNew ? (
@@ -689,7 +1104,7 @@
                                             </div>
                                         ) : (
                                             <div className="bg-amber-50 p-3 rounded-lg border border-amber-200">
-                                                <p className="text-xs text-amber-700 font-medium flex items-center gap-1.5"><Icon name="info" size={14}/> Pautan ini adalah komponen sistem terbina dalam. URL tidak boleh ditukar.</p>
+                                                <p className="text-xs text-amber-700 font-medium flex items-center gap-1.5"><Icon name="info" size={14}/> Pautan ini adalah komponen sistem terbina dalam.</p>
                                             </div>
                                         )}
                                         
@@ -699,10 +1114,27 @@
                                                 <a href="https://lucide.dev/icons" target="_blank" className="text-blue-500 hover:underline">Rujuk lucide.dev</a>
                                             </label>
                                             <div className="relative">
-                                                <input type="text" value={editMenuForm.icon} onChange={e=>setEditMenuForm({...editMenuForm, icon: e.target.value})} className="w-full border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: link, book" />
+                                                <input type="text" value={editMenuForm.icon} onChange={e=>setEditMenuForm({...editMenuForm, icon: e.target.value})} className="w-full border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: link, book, image" />
                                                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                                                     <Icon name={editMenuForm.icon || 'link'} size={16} />
                                                 </div>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="text-xs font-bold text-gray-700 mb-1.5 block">Warna Ikon</label>
+                                            <div className="flex flex-wrap gap-2">
+                                                {colorOptions.map((c, i) => (
+                                                    <button 
+                                                        key={i}
+                                                        type="button"
+                                                        onClick={() => setEditMenuForm({...editMenuForm, color: c.color, bgColor: c.bgColor})}
+                                                        className={`w-7 h-7 rounded-full ${c.bgColor} border-2 flex items-center justify-center ${editMenuForm.bgColor === c.bgColor ? 'border-gray-800 scale-110' : 'border-transparent'}`}
+                                                        title={c.name}
+                                                    >
+                                                        {editMenuForm.bgColor === c.bgColor && <div className="w-2 h-2 rounded-full bg-gray-800"></div>}
+                                                    </button>
+                                                ))}
                                             </div>
                                         </div>
                                     </div>
