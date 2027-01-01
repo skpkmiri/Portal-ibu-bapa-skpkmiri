@@ -200,7 +200,7 @@
             const [jadualKelas, setJadualKelas] = React.useState(defaultJadualKelas);
             const [jadualPdfs, setJadualPdfs] = React.useState({}); // Simpan PDF secara berasingan mengikut classId
             const [announcement, setAnnouncement] = React.useState({ active: false, text: "Selamat datang ke Portal SKPK Miri", showOnLoad: false, imageUrl: null, popupMode: 'both' });
-
+            const [announcementImage, setAnnouncementImage] = React.useState(null);
             // Admin edit states
             const [editingMenuId, setEditingMenuId] = React.useState(null);
             const [editMenuForm, setEditMenuForm] = React.useState({ title: '', url: '', icon: 'link', actionType: 'link', color: 'text-blue-600', bgColor: 'bg-blue-100', hidden: false });
@@ -273,7 +273,7 @@
                             setAnnouncement(data.announcement);
                             
                             if (data.announcement.active && data.announcement.showOnLoad && !hasShownAnnouncementRef.current) {
-                                openAnnouncementPopup(data.announcement);
+                                openAnnouncementPopup(data.announcement, data.announcement.imageUrl);
                                 hasShownAnnouncementRef.current = true;
                             }
                         }
@@ -306,19 +306,30 @@
                 }, err => {
                     console.error("Ralat memuatkan PDF jadual:", err);
                 });
-                return () => unsubPdfs();
+                const unsubAnnImg = db.collection('portal_data').doc('config').collection('announcement_media').doc('current').onSnapshot(doc => {
+                    if (doc.exists && doc.data().imageUrl) {
+                        setAnnouncementImage(doc.data().imageUrl);
+                    } else {
+                        setAnnouncementImage(null);
+                    }
+                }, err => console.error("Ralat memuatkan gambar notis:", err));
+                return () => {
+                    unsubPdfs();
+                    unsubAnnImg();
+                };
             }, []);
 
-            const openAnnouncementPopup = (annData = announcement) => {
+            const openAnnouncementPopup = (annData = announcement, overrideImg = null) => {
                 const mode = annData.popupMode || 'both';
-                const hasImage = !!(annData.imageUrl && typeof annData.imageUrl === 'string' && annData.imageUrl.trim() !== '');
+                const imgSrc = overrideImg || announcementImage || annData.imageUrl || null;
+                const hasImage = !!(imgSrc && typeof imgSrc === 'string' && imgSrc.trim() !== '');
                 const hasText = !!(annData.text && annData.text.trim() !== '');
                 setModalContent({ 
                     title: '📢 PENGUMUMAN / NOTIS', 
                     content: (
                         <div className="flex flex-col gap-4 items-center w-full">
                             {((mode === 'both' || mode === 'image') || !hasText) && hasImage && (
-                                <ZoomImage src={annData.imageUrl} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[55vh]" fallbackText="Gambar+Pengumuman" />
+                                <ZoomImage src={imgSrc} alt="Pengumuman" className="w-full rounded-lg shadow-sm object-contain max-h-[55vh]" fallbackText="Gambar+Pengumuman" />
                             )}
                             {((mode === 'both' || mode === 'text') || !hasImage) && hasText && (
                                 <div className="p-3 bg-amber-50 border border-amber-100 rounded-xl w-full text-center text-sm font-medium text-gray-800 whitespace-pre-line">
@@ -399,10 +410,22 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.6);
-                        saveAnnouncement({...announcement, imageUrl: compressedDataUrl});
-                        setIsUploading(false);
-                        showToast('Gambar pengumuman dimuat naik');
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                        // Simpan dalam koleksi berasingan supaya tidak mengganggu had saiz dokumen config
+                        db.collection('portal_data').doc('config').collection('announcement_media').doc('current').set({
+                            imageUrl: compressedDataUrl,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        })
+                        .then(() => {
+                            saveAnnouncement({ ...announcement, hasImage: true, popupMode: announcement.popupMode === 'text' ? 'both' : (announcement.popupMode || 'both') });
+                            setIsUploading(false);
+                            showToast('Gambar pengumuman berjaya disimpan!');
+                        })
+                        .catch(err => {
+                            console.error("Ralat simpan gambar:", err);
+                            setIsUploading(false);
+                            showToast('Gagal menyimpan gambar. Cuba gambar lebih kecil.');
+                        });
                     };
                 };
             };
@@ -794,10 +817,13 @@
                                                 
                                                 <div className="bg-slate-50 p-3 rounded-xl border">
                                                     <label className="text-xs font-semibold text-gray-700 block mb-2">Gambar Pengumuman (Untuk Pop-up)</label>
-                                                    {announcement.imageUrl && (
+                                                    {(announcementImage || announcement.imageUrl) && (
                                                         <div className="relative mb-3 inline-block">
-                                                            <img src={announcement.imageUrl} alt="Preview" className="h-28 w-auto object-cover rounded-lg border shadow-sm" />
-                                                            <button onClick={() => saveAnnouncement({...announcement, imageUrl: null})} className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600"><Icon name="x" size={12}/></button>
+                                                            <img src={announcementImage || announcement.imageUrl} alt="Preview" className="h-28 w-auto object-cover rounded-lg border shadow-sm" />
+                                                            <button onClick={() => {
+                                                                db.collection('portal_data').doc('config').collection('announcement_media').doc('current').delete().catch(() => {});
+                                                                saveAnnouncement({...announcement, imageUrl: null, hasImage: false});
+                                                            }} className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600"><Icon name="x" size={12}/></button>
                                                         </div>
                                                     )}
                                                     <input 
